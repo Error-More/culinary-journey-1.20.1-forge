@@ -26,7 +26,7 @@ public class InlineLayout {
 
     public interface Renderer {
         void drawText(GuiGraphics graphics, TextContext ctx, int start, int end, float x, int y, int color);
-        default void drawBackground(GuiGraphics graphics, TextContext ctx, int x, int y, int width, int lineHeight) { }
+        default void drawBackground(GuiGraphics graphics, TextContext ctx, int x, int y, int width) { }
         default void drawImage(GuiGraphics graphics, ImageContext ctx, int x, int y, int width, int height) { }
         default void drawPrefix(GuiGraphics graphics, String prefix, int x, int y, int color) { }
     }

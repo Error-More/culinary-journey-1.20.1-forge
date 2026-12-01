@@ -153,8 +153,7 @@ public class BlockWidget extends Widget {
 
                 TextColor textColor = span.ctx().getStyle().getColor();
                 if (span.ctx().getStyle().isCode() || span.ctx().getStyle().isKeyBind()) {
-                    renderer.drawBackground(graphics, span.ctx(), x + span.x(), spanY,
-                            span.width(), line.height());
+                    renderer.drawBackground(graphics, span.ctx(), x + span.x(), spanY, span.width());
                     if (span.ctx().getStyle().isKeyBind())
                         span = new Span(span.x(), span.width(),
                                 new TextContext(span.ctx().getText(), span.ctx().getStyle(), null),

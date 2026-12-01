@@ -141,8 +141,7 @@ public class MarkdownRenderer implements TextMetrics, Renderer {
     }
 
     @Override
-    public void drawBackground(GuiGraphics graphics, TextContext ctx, int x, int y,
-                               int width, int lineHeight) {
+    public void drawBackground(GuiGraphics graphics, TextContext ctx, int x, int y, int width) {
         if (width <= 0) return;
 
         PoseStack pose = graphics.pose();
@@ -150,8 +149,11 @@ public class MarkdownRenderer implements TextMetrics, Renderer {
         pose.translate(x, y, 0);
         float scale = this.scale - Settings.BACKGROUND_SCALE;
         pose.scale(scale, scale, 1.0F);
+
         int i = -2;
         int j = -2;
+        int lineHeight = lineHeight();
+
         if (ctx.getStyle().isCode()) {
             graphics.fill(i, j, width + 2, lineHeight + 2, settings.getCodeColor());
         } else if (ctx.getStyle().isKeyBind()) {
