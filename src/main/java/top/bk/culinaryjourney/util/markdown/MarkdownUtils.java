@@ -1,5 +1,6 @@
 package top.bk.culinaryjourney.util.markdown;
 
+import net.minecraft.network.chat.TextColor;
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.strikethrough.Strikethrough;
 import org.commonmark.ext.gfm.strikethrough.StrikethroughExtension;
@@ -8,6 +9,8 @@ import org.commonmark.ext.ins.Ins;
 import org.commonmark.ext.ins.InsExtension;
 import org.commonmark.node.*;
 import org.commonmark.parser.Parser;
+import org.jetbrains.annotations.Nullable;
+import top.bk.culinaryjourney.CulinaryJourney;
 import top.bk.culinaryjourney.util.markdown.ext.image.ImageAttributesExtension;
 import top.bk.culinaryjourney.util.markdown.ext.keybind.KeyBind;
 import top.bk.culinaryjourney.util.markdown.ext.keybind.KeyBindExtension;
@@ -38,6 +41,14 @@ public class MarkdownUtils {
      * commonmark Parser, 创建 commonmark 的解析器并注册所有扩展.
      */
     public static final Parser PARSER = Parser.builder().extensions(EXTENSIONS).build();
+
+    /**
+     * 自定义的 Markdown 颜色标识符, 用于标记颜色.
+     */
+    private static final String TEXT_COLOR = "textcolor{";
+    private static final int TEXT_COLOR_LENGTH = 1 + TEXT_COLOR.length() + 1 + 6 + 1;
+    private static final String TEXT_COLOR_END = "end}";
+    private static final int TEXT_COLOR_END_LENGTH = 1 + TEXT_COLOR.length() + TEXT_COLOR_END.length();
 
     /**
      * commonmark 的基础解析, 将 Markdown 字符串转换为 Markdown AST.
@@ -158,6 +169,113 @@ public class MarkdownUtils {
     }
 
     /**
+     * 解析 Text 节点的所有 TextColor, 并返回 {@link Inline.Text} 列表.
+     *
+     * @param text  原始 AST 节点 {@link Text}
+     * @param style 所有 {@link Inline.Text} 的基础 Style 样式
+     * @return 带有颜色样式的 {@link Inline.Text} 列表
+     */
+    private static List<Inline.Text> parseTextColor(Text text, Style style) {
+        List<Inline.Text> out = new ArrayList<>();
+        if (text == null || text.getLiteral().isEmpty()) return out;
+
+        String string = text.getLiteral();
+        char[] c = string.toCharArray();
+
+        StringBuilder builder = new StringBuilder();
+        TextColor curr = null;
+
+        for (int i = 0; i < c.length; i++) {
+            if (curr != null) {
+                if (matchTextColor(c, i, true, curr) == null) {
+                    if (!builder.isEmpty()) {
+                        out.add(new Inline.Text(builder.toString(), style.withColor(curr)));
+                        builder.setLength(0);
+                    }
+
+                    curr = null;
+                    i += TEXT_COLOR_END_LENGTH - 1;
+                    continue;
+                }
+            }
+
+            TextColor color = matchTextColor(c, i, false, curr);
+            if (color != null) {
+                if (!builder.isEmpty()) {
+                    out.add(new Inline.Text(builder.toString(), style.withColor(curr)));
+                    builder.setLength(0);
+                }
+
+                curr = color;
+                i += TEXT_COLOR_LENGTH - 1;
+                continue;
+            }
+
+            builder.append(c[i]);
+        }
+
+        if (!builder.isEmpty()) out.add(new Inline.Text(builder.toString(), style.withColor(curr)));
+
+        return out;
+    }
+
+    /**
+     * 在指定位置匹配 {@link this#TEXT_COLOR} 或者 {@link this#TEXT_COLOR_END} 并解析为 TextColor 返回.
+     * <p>
+     * 当匹配的是 {@link this#TEXT_COLOR_END} 时, 返回的如果是 {@code null} 则代表匹配成功, 反之返回 {@code curr}.
+     * {@code curr} 仅在匹配 {@link this#TEXT_COLOR_END} 时有意义.
+     *
+     * @param c     字符列表
+     * @param start 开始位置
+     * @param end   匹配的是否为 {@link this#TEXT_COLOR_END}
+     * @param curr  当前 TextColor
+     * @return 解析的 TextColor
+     */
+    @Nullable
+    private static TextColor matchTextColor(char[] c, int start, boolean end, TextColor curr) {
+        if (start < c.length && c[start] != '\\') return end ? curr : null;
+
+        start = start + 1;
+        if (start + TEXT_COLOR.length() > c.length) return end ? curr : null;
+
+        for (int i = 0; i < TEXT_COLOR.length(); i++)
+            if (c[start + i] != TEXT_COLOR.charAt(i)) return end ? curr : null;
+
+        start += TEXT_COLOR.length();
+
+        if (end && curr != null) {
+            if (start + TEXT_COLOR_END.length() > c.length) return curr;
+
+            for (int i = 0; i < TEXT_COLOR_END.length(); i++)
+                if (c[start + i] != TEXT_COLOR_END.charAt(i)) return curr;
+
+            return null;
+        } else {
+            if (start >= c.length || c[start] != '#') return null;
+
+            start++;
+
+            if (start + 6 > c.length) return null;
+
+            char[] rrggbb = new char[7];
+            rrggbb[0] = '#';
+
+            for (int i = 0; i < 6; i++) {
+                char ch = c[start + i];
+                if (!isHex(ch)) return null;
+
+                rrggbb[1 + i] = ch;
+            }
+
+            start += 6;
+
+            if (start >= c.length || c[start] != '}') return null;
+
+            return TextColor.parseColor(new String(rrggbb));
+        }
+    }
+
+    /**
      * 解析一个父节点下的所有属于 {@link Inline} 的节点.
      *
      * @param node  原始父节点
@@ -177,11 +295,11 @@ public class MarkdownUtils {
      *
      * @param node    原始 AST 节点
      * @param style   递归传递的 Style 样式
-     * @param inlines 外部传递的解析结果 List.
+     * @param inlines 外部传递的解析结果 List
      */
     private static void parseInline(Node node, Style style, List<Inline> inlines) {
         if (node instanceof Text text) {
-            inlines.add(new Inline.Text(text.getLiteral(), style));
+            inlines.addAll(parseTextColor(text, style));
         } else if (node instanceof Code code) {
             inlines.add(new Inline.Text(code.getLiteral(), style.withCode(true)));
         } else if (node instanceof Emphasis emphasis) {
@@ -268,6 +386,18 @@ public class MarkdownUtils {
                 || script == Character.UnicodeScript.HIRAGANA
                 || script == Character.UnicodeScript.KATAKANA
                 || script == Character.UnicodeScript.HANGUL;
+    }
+
+    /**
+     * 判断是否为 HEX 字符.
+     *
+     * @param c 字符
+     * @return 是否为 HEX
+     */
+    private static boolean isHex(char c) {
+        return (c >= '0' && c <= '9')
+                || (c >= 'a' && c <= 'f')
+                || (c >= 'A' && c <= 'F');
     }
 
 }
