@@ -193,6 +193,9 @@ dependencies {
     }
 
     compileOnly "curse.maven:curtain-845348:4704521"
+    compileOnly "curse.maven:appleskin-248787:4770828"
+    compileOnly "curse.maven:overflowing-852662:5765664"
+    compileOnly "curse.maven:saturation-959951:8208805"
     compileOnly "curse.maven:thirst-884742:8391907"
     compileOnly "curse.maven:mafglib-910766:6763273"
     compileOnly "curse.maven:ftblib-404465:8226927"

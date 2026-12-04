@@ -13,12 +13,14 @@
     "curtain.MixinPlayerCommand",
     "ftbquests.MixinQuest",
     "ftbquests.MixinTextUtils",
-    "ftbquests.MixinViewQuestPanel"
+    "ftbquests.MixinViewQuestPanel",
+    "saturation_plus.MixinSaturationOverlay"
   ],
   "client": [
     "MixinFTBUltimineClient",
     "MixinIntegratedServerLan",
-    "MixinWindowTitle"
+    "MixinWindowTitle",
+    "appleskin.MixinHUDOverlayHandler"
   ],
   "injectors": {
     "defaultRequire": 1

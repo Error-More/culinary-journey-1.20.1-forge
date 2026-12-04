@@ -110,6 +110,30 @@ versionRange = "*"
 ordering = "AFTER"
 side = "BOTH"
 
+# AppleSkin
+[[dependencies."${mod_id}"]]
+modId = "appleskin"
+mandatory = false
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+# Overflowing Bars
+[[dependencies."${mod_id}"]]
+modId = "overflowingbars"
+mandatory = false
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
+# Saturation plus
+[[dependencies."${mod_id}"]]
+modId = "saturation_plus"
+mandatory = false
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"
+
 # Mixin
 [[mixins]]
 config = "culinary_journey.mixins.json"
