@@ -12,7 +12,8 @@ public abstract class Block {
     protected Block() { }
 
     /**
-     * 段落
+     * 段落.
+     * <p>
      * 构造传入 {@link Inline} 列表.
      */
     public static final class Paragraph extends Block {
@@ -26,7 +27,8 @@ public abstract class Block {
     }
 
     /**
-     * 标题
+     * 标题.
+     * <p>
      * 构造传入标题等级与 {@link Inline} 列表.
      */
     public static final class Heading extends Block {
@@ -45,14 +47,15 @@ public abstract class Block {
     }
 
     /**
-     * 分割线
+     * 分割线.
      */
     public static final class ThematicBreak extends Block {
         public ThematicBreak() { }
     }
 
     /**
-     * 代码块
+     * 代码块.
+     * <p>
      * 传入语言信息与 literal 原始代码字符串.
      */
     public static final class FencedCode extends Block {
@@ -71,8 +74,9 @@ public abstract class Block {
     }
 
     /**
-     * 引用块
-     * 传入 Block 列表.
+     * 引用块.
+     * <p>
+     * 传入 {@link Block} 列表.
      */
     public static final class Quote extends Block {
         private final List<Block> blocks;
@@ -85,8 +89,9 @@ public abstract class Block {
     }
 
     /**
-     * 无序列表
-     * 传入 Block 列表.
+     * 无序列表.
+     * <p>
+     * 传入 {@link Block} 列表.
      */
     public static final class BulletList extends Block {
         private final List<Block> blocks;
@@ -99,8 +104,9 @@ public abstract class Block {
     }
 
     /**
-     * 有序列表
-     * 传入初始索引与 Block 列表.
+     * 有序列表.
+     * <p>
+     * 传入初始索引与 {@link Block} 列表.
      */
     public static final class OrderedList extends Block {
         private final Integer startNumber;

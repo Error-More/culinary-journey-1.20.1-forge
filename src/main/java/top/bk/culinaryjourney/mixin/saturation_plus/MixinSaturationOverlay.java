@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Saturation 易用性扩展 : saturation_plus 提供了超过原版饱食度上限的功能, 但显示多余饱和度的方式<del>太丑了</del>.
+ * Saturation 易用性扩展 : saturation_plus 提供了超过原版饱食度上限的功能, 但显示多余饱和度的方式<s>太丑了</s>.
  * <p>
- * 通过 Mixin Inject 注入 {@link SaturationOverlay#render(ForgeGui, GuiGraphics, float, int, int)} 的第一次 format, 即渲染<del>有点丑</del>的饱和度数值前.
+ * 通过 Mixin Inject 注入 {@link SaturationOverlay#render(ForgeGui, GuiGraphics, float, int, int)} 的第一次 format, 即渲染<s>有点丑</s>的饱和度数值前.
  */
 @Mixin(value = SaturationOverlay.class, remap = false)
 public class MixinSaturationOverlay {

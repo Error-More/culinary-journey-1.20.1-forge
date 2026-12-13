@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import squeek.appleskin.client.HUDOverlayHandler;
 
 /**
- * Saturation 易用性扩展 : saturation_plus 提供了超过原版饱食度上限的功能, 但显示多余饱和度的方式<del>太丑了</del>.
+ * Saturation 易用性扩展 : saturation_plus 提供了超过原版饱食度上限的功能, 但显示多余饱和度的方式<s>太丑了</s>.
  * <p>
  * 通过 Mixin ModifyVariable 修改 {@link HUDOverlayHandler#drawSaturationOverlay(float, float, Minecraft, GuiGraphics, int, int, float)} 中的局部变量 {@code modifiedSaturation} 为饱和度显示最大值取余, 实现循环显示饱和度.
  */

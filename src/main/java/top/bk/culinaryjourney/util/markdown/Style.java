@@ -8,11 +8,13 @@ import java.util.Objects;
 /**
  * FTB Quests Markdown: 为 FTB Quests 的任务描述提供 Markdown 渲染.
  * <p>
- * 我懒 TAT
- * TODO : 注释
+ * Markdown Inline 使用的样式.
  */
 public final class Style {
 
+    /**
+     * 空样式.
+     */
     public static final Style EMPTY = new Style(false, false, false, false, false, false, null);
 
     private final boolean bold;
@@ -27,6 +29,17 @@ public final class Style {
     @Nullable
     private final TextColor color;
 
+    /**
+     * 构造函数.
+     *
+     * @param bold          粗体
+     * @param italic        斜体
+     * @param strikethrough 删除线
+     * @param underline     下划线
+     * @param code          行内代码
+     * @param keyBind       按键绑定
+     * @param color         颜色
+     */
     private Style(boolean bold, boolean italic, boolean strikethrough, boolean underline, boolean code, boolean keyBind, @Nullable TextColor color) {
         this.bold = bold;
         this.italic = italic;
@@ -98,10 +111,23 @@ public final class Style {
         return new Style(bold, italic, strikethrough, underline, code, keyBind, color);
     }
 
+    /**
+     * 转换为 Minecraft 原版 Network Style 样式.
+     *
+     * @see net.minecraft.network.chat.Style
+     * @return Minecraft Style 样式
+     */
     public net.minecraft.network.chat.Style toStyle() {
         return toStyle(this);
     }
 
+    /**
+     * 转换为 Minecraft 原版 Network Style 样式.
+     *
+     * @see net.minecraft.network.chat.Style
+     * @param style {@link Style} 样式
+     * @return Minecraft Style 样式
+     */
     public static net.minecraft.network.chat.Style toStyle(Style style) {
         return net.minecraft.network.chat.Style.EMPTY
                 .withBold(style.bold)

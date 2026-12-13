@@ -11,7 +11,7 @@ import java.util.Objects;
 public abstract class Inline {
 
     /**
-     * Style 样式, 所有 Inline 必须拥有.
+     * {@link Style} 样式, 所有 Inline 必须拥有.
      */
     private final Style style;
 
@@ -24,12 +24,17 @@ public abstract class Inline {
     }
 
     /**
-     * 我懒 TAT
-     * TODO : 注释
+     * 文本.
      */
     public static final class Text extends Inline {
         private final String text;
 
+        /**
+         * 构造函数.
+         *
+         * @param text  文本内容
+         * @param style 样式
+         */
         public Text(String text, Style style) {
             super(style);
             this.text = text;
@@ -51,11 +56,22 @@ public abstract class Inline {
         }
     }
 
+    /**
+     * 链接.
+     */
     public static final class Link extends Inline {
         private final String url;
         private final List<Inline> text;
         private final String title;
 
+        /**
+         * 构造函数.
+         *
+         * @param url   统一资源定位器 (实际行为由 {@link top.bk.culinaryjourney.client.ui.markdown.inline.InlineLayout.LinkHandler} 的实现决定)
+         * @param text  实际显示文本
+         * @param title 标题 (用于鼠标悬停)
+         * @param style 样式
+         */
         public Link(String url, List<Inline> text, String title, Style style) {
             super(style);
             this.url = url;
@@ -85,6 +101,9 @@ public abstract class Inline {
         }
     }
 
+    /**
+     * 图片.
+     */
     public static final class Image extends Inline {
         private final String image;
         private final String title;
@@ -92,6 +111,17 @@ public abstract class Inline {
         private final String fit;
         private final String width, height;
 
+        /**
+         * 构造函数.
+         *
+         * @param image  图片 Resource location
+         * @param title  标题 (用于鼠标悬停)
+         * @param align  对齐 (用于排版) {@code "center", "left", "right"}
+         * @param fit    自适应大小
+         * @param width  图片宽度
+         * @param height 图片高度
+         * @param style  样式
+         */
         public Image(String image, String title, String align, String fit, String width, String height, Style style) {
             super(style);
             this.image = image;
@@ -133,9 +163,17 @@ public abstract class Inline {
         }
     }
 
+    /**
+     * 按键绑定.
+     */
     public static final class KeyBind extends Inline {
         private final String key;
 
+        /**
+         * 构造函数.
+         *
+         * @param key 按键绑定 Identifier
+         */
         public KeyBind(String key) {
             super(Style.EMPTY);
             this.key = key == null ? "" : key;
@@ -157,12 +195,18 @@ public abstract class Inline {
         }
     }
 
+    /**
+     * 软换行.
+     */
     public static final class SoftBreak extends Inline {
         public SoftBreak() {
             super(Style.EMPTY);
         }
     }
 
+    /**
+     * 硬换行 / 强制换行.
+     */
     public static final class HardBreak extends Inline {
         public HardBreak() {
             super(Style.EMPTY);

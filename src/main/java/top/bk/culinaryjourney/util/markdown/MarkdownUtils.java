@@ -1,5 +1,6 @@
 package top.bk.culinaryjourney.util.markdown;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.TextColor;
 import org.commonmark.Extension;
 import org.commonmark.ext.gfm.strikethrough.Strikethrough;
@@ -10,12 +11,12 @@ import org.commonmark.ext.ins.InsExtension;
 import org.commonmark.node.*;
 import org.commonmark.parser.Parser;
 import org.jetbrains.annotations.Nullable;
-import top.bk.culinaryjourney.CulinaryJourney;
 import top.bk.culinaryjourney.util.markdown.ext.image.ImageAttributesExtension;
 import top.bk.culinaryjourney.util.markdown.ext.keybind.KeyBind;
 import top.bk.culinaryjourney.util.markdown.ext.keybind.KeyBindExtension;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -24,6 +25,7 @@ import java.util.function.Predicate;
  * FTB Quests Markdown: 为 FTB Quests 的任务描述提供 Markdown 渲染.
  * <p>
  * 使用 commonmark 解析 Markdown.
+ * <br>
  * 注册 Extensions, 创建 Parser, 提供 Markdown AST 的解析并转换为自定义结构.
  */
 public class MarkdownUtils {
@@ -46,9 +48,7 @@ public class MarkdownUtils {
      * 自定义的 Markdown 颜色标识符, 用于标记颜色.
      */
     private static final String TEXT_COLOR = "textcolor{";
-    private static final int TEXT_COLOR_LENGTH = 1 + TEXT_COLOR.length() + 1 + 6 + 1;
-    private static final String TEXT_COLOR_END = "end}";
-    private static final int TEXT_COLOR_END_LENGTH = 1 + TEXT_COLOR.length() + TEXT_COLOR_END.length();
+    private static final String TEXT_COLOR_END = "end";
 
     /**
      * commonmark 的基础解析, 将 Markdown 字符串转换为 Markdown AST.
@@ -186,28 +186,30 @@ public class MarkdownUtils {
         TextColor curr = null;
 
         for (int i = 0; i < c.length; i++) {
+            Map<String, Integer> map = matchTextColor(c, i, curr);
+            boolean matched = map.get("matched") == 1;
+            Integer rgb = map.get("color");
             if (curr != null) {
-                if (matchTextColor(c, i, true, curr) == null) {
+                if (matched && rgb == null) {
                     if (!builder.isEmpty()) {
                         out.add(new Inline.Text(builder.toString(), style.withColor(curr)));
                         builder.setLength(0);
                     }
 
                     curr = null;
-                    i += TEXT_COLOR_END_LENGTH - 1;
+                    i += map.get("length");
                     continue;
                 }
             }
 
-            TextColor color = matchTextColor(c, i, false, curr);
-            if (color != null) {
+            if (matched && rgb != null) {
                 if (!builder.isEmpty()) {
                     out.add(new Inline.Text(builder.toString(), style.withColor(curr)));
                     builder.setLength(0);
                 }
 
-                curr = color;
-                i += TEXT_COLOR_LENGTH - 1;
+                curr = TextColor.fromRgb(rgb);
+                i += map.get("length");
                 continue;
             }
 
@@ -220,59 +222,70 @@ public class MarkdownUtils {
     }
 
     /**
-     * 在指定位置匹配 {@link this#TEXT_COLOR} 或者 {@link this#TEXT_COLOR_END} 并解析为 TextColor 返回.
+     * 在指定位置匹配被 {@link MarkdownUtils#TEXT_COLOR} 包裹的 HEX 颜色或 {@link MarkdownUtils#TEXT_COLOR_END} 并解析为 Map 返回.
      * <p>
-     * 当匹配的是 {@link this#TEXT_COLOR_END} 时, 返回的如果是 {@code null} 则代表匹配成功, 反之返回 {@code curr}.
-     * {@code curr} 仅在匹配 {@link this#TEXT_COLOR_END} 时有意义.
+     * <s>因为我不想创建新的 class 了, 所以</s>
+     * 返回值为 {@code Map<String, Integer>}, 包含三个键值对, 分别为 :
+     * <ul>
+     *     <li>{@code "color"} - rgb 颜色值</li>
+     *     <li>{@code "length"} - 长度</li>
+     *     <li>{@code "matched"} - 是否匹配成功, 成功则为 1, 反之为 0</li>
+     * </ul>
      *
      * @param c     字符列表
      * @param start 开始位置
-     * @param end   匹配的是否为 {@link this#TEXT_COLOR_END}
      * @param curr  当前 TextColor
-     * @return 解析的 TextColor
+     * @return HashMap
      */
-    @Nullable
-    private static TextColor matchTextColor(char[] c, int start, boolean end, TextColor curr) {
-        if (start < c.length && c[start] != '\\') return end ? curr : null;
+    private static Map<String, Integer> matchTextColor(char[] c, int start, @Nullable TextColor curr) {
+        Map<String, Integer> map = new HashMap<>();
+        map.put("color", Integer.MIN_VALUE);
+        map.put("length", 0);
+        map.put("matched", 0);
+        if (curr != null) map.put("color", curr.getValue());
+
+        int rawStart = start;
+        if (start >= c.length || c[start] != '\\') return map;
 
         start = start + 1;
-        if (start + TEXT_COLOR.length() > c.length) return end ? curr : null;
+        if (start + TEXT_COLOR.length() > c.length) return map;
 
         for (int i = 0; i < TEXT_COLOR.length(); i++)
-            if (c[start + i] != TEXT_COLOR.charAt(i)) return end ? curr : null;
+            if (Character.toLowerCase(c[start + i])
+                    != Character.toLowerCase(TEXT_COLOR.charAt(i))) return map;
 
         start += TEXT_COLOR.length();
+        if (start >= c.length) return map;
 
-        if (end && curr != null) {
-            if (start + TEXT_COLOR_END.length() > c.length) return curr;
+        int valueStart = start;
 
-            for (int i = 0; i < TEXT_COLOR_END.length(); i++)
-                if (c[start + i] != TEXT_COLOR_END.charAt(i)) return curr;
+        while (start < c.length && c[start] != '}' && c[start] != '{') start++;
+        if (start >= c.length || c[start] != '}') return map;
 
-            return null;
-        } else {
-            if (start >= c.length || c[start] != '#') return null;
-
-            start++;
-
-            if (start + 6 > c.length) return null;
-
-            char[] rrggbb = new char[7];
-            rrggbb[0] = '#';
-
-            for (int i = 0; i < 6; i++) {
-                char ch = c[start + i];
-                if (!isHex(ch)) return null;
-
-                rrggbb[1 + i] = ch;
-            }
-
-            start += 6;
-
-            if (start >= c.length || c[start] != '}') return null;
-
-            return TextColor.parseColor(new String(rrggbb));
+        String value = new String(c, valueStart, start - valueStart).trim();
+        if (value.equalsIgnoreCase(TEXT_COLOR_END)) {
+            map.put("color", null);
+            map.put("length", (start + 1) - rawStart);
+            map.put("matched", 1);
+            return map;
         }
+
+        Integer rgb;
+
+        ChatFormatting formatting = ChatFormatting.getByName(value);
+        if (formatting != null && formatting.isColor()) {
+            rgb = formatting.getColor();
+        } else {
+            TextColor color = TextColor.parseColor(value);
+            if (color == null) return map;
+
+            rgb = color.getValue();
+        }
+
+        map.put("color", rgb);
+        map.put("length", (start + 1) - rawStart);
+        map.put("matched", 1);
+        return map;
     }
 
     /**
@@ -291,7 +304,7 @@ public class MarkdownUtils {
     }
 
     /**
-     * 解析所有属于 {@link Inline} 的单个节点
+     * 解析所有属于 {@link Inline} 的单个节点.
      *
      * @param node    原始 AST 节点
      * @param style   递归传递的 Style 样式
@@ -347,7 +360,7 @@ public class MarkdownUtils {
     }
 
     /**
-     * 根据 AST 节点返回该节点是否属于 {@link Inline}
+     * 根据 AST 节点返回该节点是否属于 {@link Inline}.
      *
      * @param node AST 节点
      * @return 是否属于 Inline
@@ -386,18 +399,6 @@ public class MarkdownUtils {
                 || script == Character.UnicodeScript.HIRAGANA
                 || script == Character.UnicodeScript.KATAKANA
                 || script == Character.UnicodeScript.HANGUL;
-    }
-
-    /**
-     * 判断是否为 HEX 字符.
-     *
-     * @param c 字符
-     * @return 是否为 HEX
-     */
-    private static boolean isHex(char c) {
-        return (c >= '0' && c <= '9')
-                || (c >= 'a' && c <= 'f')
-                || (c >= 'A' && c <= 'F');
     }
 
 }

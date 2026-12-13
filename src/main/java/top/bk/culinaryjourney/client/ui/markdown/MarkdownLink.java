@@ -59,7 +59,7 @@ public class MarkdownLink implements LinkHandler {
                     ClientQuestFile clientQuestFile = ClientQuestFile.INSTANCE;
                     if (clientQuestFile == null) return false;
 
-                    QuestObject quest = clientQuestFile.getQuest(questId.get());
+                    QuestObject quest = clientQuestFile.get(questId.get());
                     if (quest != null) {
                         clientQuestFile.getQuestScreen()
                                 .ifPresent(screen -> screen.open(quest, false));

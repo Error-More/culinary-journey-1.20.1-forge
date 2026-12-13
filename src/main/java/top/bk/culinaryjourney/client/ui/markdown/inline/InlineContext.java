@@ -21,15 +21,25 @@ import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 /**
  * FTB Quests Markdown: 为 FTB Quests 的任务描述提供 Markdown 渲染.
  * <p>
- * 我懒 TAT
- * TODO : 注释
+ * Inline Renderer Context, 用于渲染 {@link Inline} 的上下文.
  */
 public class InlineContext {
 
+    /**
+     * 默认图片大小.
+     */
     public static final int DEFAULT_IMAGE_SIZE = 100;
 
+    /**
+     * Context 上下文接口.
+     */
     public interface Context { }
 
+    /**
+     * 链接上下文.
+     * <p>
+     * 不同于其他上下文的是, 链接上下文是作为字段存储在其他上下文中的, 本身并不是一个控件.
+     */
     public static final class LinkContext implements Context {
         private final String url;
         private final String title;
@@ -58,6 +68,9 @@ public class InlineContext {
         }
     }
 
+    /**
+     * 文本上下文.
+     */
     public static final class TextContext implements Context {
         private final String text;
         private final Style style;
@@ -92,6 +105,9 @@ public class InlineContext {
         }
     }
 
+    /**
+     * 图片上下文.
+     */
     public static final class ImageContext implements Context {
         private final Inline.Image image;
         private final boolean fit;
@@ -140,14 +156,26 @@ public class InlineContext {
         }
     }
 
+    /**
+     * 硬换行 / 强制换行 上下文.
+     */
     public static final class Break implements Context {
         public Break() { }
     }
 
+    /**
+     * 软换行上下文.
+     */
     public static final class Soft implements Context {
         public Soft() { }
     }
 
+    /**
+     * 将所有 {@link Inline} 解析为 {@link InlineContext} 上下文.
+     *
+     * @param inlines {@link Inline} 列表
+     * @return 解析后的上下文列表
+     */
     public static List<Context> parse(List<Inline> inlines) {
         ArrayList<Context> contexts = new ArrayList<>(inlines.size());
 
@@ -157,6 +185,13 @@ public class InlineContext {
         return contexts;
     }
 
+    /**
+     * 将所有 {@link Inline} 解析为 {@link InlineContext} 上下文.
+     *
+     * @param inlines  {@link Inline} 列表
+     * @param ctx      递归传递的 {@link LinkContext}
+     * @param contexts 外部传递的解析结果 List
+     */
     private static void parse(List<Inline> inlines, @Nullable LinkContext ctx, List<Context> contexts) {
         for (Inline inline : inlines) {
             if (inline instanceof Inline.Text text) {
@@ -169,6 +204,7 @@ public class InlineContext {
             } else if (inline instanceof Inline.Image image) {
                 contexts.add(new ImageContext(image, parseSize(image.getWidth()), parseSize(image.getHeight()), ctx));
             } else if (inline instanceof Inline.KeyBind keyBind) {
+                // KeyBind 解析.
                 KeyMapping keyMapping = Arrays.stream(Minecraft.getInstance().options.keyMappings)
                         .filter(mapping -> mapping.getName().equals(keyBind.getKey()))
                         .findFirst().orElse(null);
@@ -244,6 +280,12 @@ public class InlineContext {
         }
     }
 
+    /**
+     * 将字符串形式的图片大小解析为 {@link int}.
+     *
+     * @param size 字符串形式的大小
+     * @return 解析的图片大小
+     */
     private static int parseSize(String size) {
         if (size == null || size.isEmpty())
             return DEFAULT_IMAGE_SIZE;
@@ -256,6 +298,11 @@ public class InlineContext {
         }
     }
 
+    /**
+     * 解析软换行, 兼容 CJK 字符.
+     *
+     * @param contexts 外部传递的解析结果 List
+     */
     private static void resolveSoftBreaks(List<Context> contexts) {
         for (int i = 0; i < contexts.size(); i++) {
             if (!(contexts.get(i) instanceof Soft))
@@ -282,6 +329,14 @@ public class InlineContext {
         }
     }
 
+    /**
+     * 根据起始索引与步长遍历传入的 {@link Context} 列表, 返回遍历到的第一个 {@link TextContext}.
+     *
+     * @param contexts 传入的 {@link Context} 列表
+     * @param from     起始索引
+     * @param step     步长
+     * @return 获取到的第一个 {@link TextContext}
+     */
     private static TextContext findText(List<Context> contexts, int from, int step) {
         for (int i = from + step; i >= 0 && i < contexts.size(); i += step) {
             Context ctx = contexts.get(i);
@@ -294,6 +349,12 @@ public class InlineContext {
         return null;
     }
 
+    /**
+     * 处理空格/缩进.
+     *
+     * @param text 处理的文本
+     * @return 处理后的文本
+     */
     private static String resolveSpace(String text) {
         int length = text.length();
         StringBuilder builder = new StringBuilder(length);
