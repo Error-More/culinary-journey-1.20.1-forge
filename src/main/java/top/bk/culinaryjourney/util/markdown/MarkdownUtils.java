@@ -189,6 +189,7 @@ public class MarkdownUtils {
             Map<String, Integer> map = matchTextColor(c, i, curr);
             boolean matched = map.get("matched") == 1;
             Integer rgb = map.get("color");
+
             if (curr != null) {
                 if (matched && rgb == null) {
                     if (!builder.isEmpty()) {
@@ -197,7 +198,7 @@ public class MarkdownUtils {
                     }
 
                     curr = null;
-                    i += map.get("length");
+                    i += map.get("length") - 1;
                     continue;
                 }
             }
@@ -209,7 +210,7 @@ public class MarkdownUtils {
                 }
 
                 curr = TextColor.fromRgb(rgb);
-                i += map.get("length");
+                i += map.get("length") - 1;
                 continue;
             }
 
